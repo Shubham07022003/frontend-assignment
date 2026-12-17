@@ -24,14 +24,21 @@ All names, clients and brands in this repo are made up.
 
 ## Run it
 
-No install needed. From this folder:
-
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev      # http://localhost:5173
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Production build (what you'd deploy to Vercel/Netlify/GitHub Pages):
+
+```bash
+npm run build    # type-check + build into dist/
+npm run preview  # serve the production build
+```
+
+The app is a Vite + React single page. It reads the real data from `data/` at build
+time (imported, not mocked), so no server-side API is needed. The old vanilla
+`app.js`/`styles.css` version of the screen was replaced in place by the React app.
 
 ## The data
 
@@ -56,3 +63,22 @@ You may add fields if your design needs them; say which and why.
 - **Built page quality:** the live link works on phone and laptop, with real data and both themes.
 - **States and real data:** empty and overloaded states handled well.
 - **Consistency:** the same spacing, type sizes and colours throughout.
+
+## This solution
+
+The screen is now a **morning triage board**. Full write-up (3 questions, what was
+removed/grouped/moved and why, states, AI usage) is in
+[`docs/design-notes.md`](docs/design-notes.md). In short:
+
+1. *What needs my attention right now?* · 2. *What must ship today?* · 3. *What am I waiting on?*
+   — each answered by a card at the top of the screen (count, breakdown, "do this first"),
+   each card focusing the list to its set.
+2. Work is banded: **Needs attention → Due today & tomorrow → Waiting on others →
+   Upcoming → Done (collapsed)**, worst first. Due dates lead each row as plain language
+   ("3d late", "Today"); late/blocked work carries a red edge so it's obvious without reading.
+3. Laptop + phone layouts, light/dark themes (system-aware + toggle), working filters
+   (search, client, owner, status, priority) on the real data, and three data states
+   switchable in the header: **Normal / Empty / 5× load** (`?state=empty|overloaded` works too).
+
+No fields were added to the source JSON; everything else (days late, band membership,
+severity ordering, the 5× dataset) is derived at runtime in `src/lib/`.
